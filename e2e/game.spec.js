@@ -5,7 +5,7 @@ const fixCode = (page) =>
   page.addInitScript(() => {
     crypto.getRandomValues = (array) => array.fill(0);
   });
-const dial = (page, n) => page.getByRole('spinbutton', { name: `Dial ${n}` });
+const dial = (page, n) => page.getByRole('spinbutton', { name: `Dial ${n}`, exact: true });
 const pull = (page) => page.getByRole('button', { name: 'Pull the shackle' }).click();
 
 test('scrolling, dragging, tapping and keys all turn a dial', async ({ page }) => {
@@ -69,6 +69,63 @@ test('the digit in the middle of the dial is the one that counts', async ({ page
       )
       .toBe(digit);
   }
+});
+
+test('the code can be worked out from the inside', async ({ page }) => {
+  await page.goto('/'); // a real random code
+  await page.getByRole('button', { name: 'Flip it over' }).click();
+  for (const n of [1, 2, 3]) {
+    const wheel = page.getByRole('spinbutton', { name: `Wheel behind dial ${n}` });
+    for (let i = 0; i < 10; i++) {
+      if ((await wheel.getAttribute('aria-valuetext')) === 'slot lined up') break;
+      await wheel.press('ArrowUp');
+    }
+    // The slot must really be level with the tooth, and not just described that way.
+    await expect
+      .poll(() =>
+        wheel.evaluate((element) => {
+          const middle = ({ top, height }) => top + height / 2;
+          const slot = element.querySelector('.slot').getBoundingClientRect();
+          return Math.abs(middle(slot) - middle(element.getBoundingClientRect()));
+        }),
+      )
+      .toBeLessThan(2);
+  }
+  await page.getByRole('button', { name: 'Flip it back' }).click();
+  const code = [];
+  for (const n of [1, 2, 3]) code.push(await dial(page, n).getAttribute('aria-valuenow'));
+  await pull(page);
+  await expect(page.getByRole('status')).toContainText(`The code was ${code.join('')}`);
+});
+
+test('wheels inside follow the pointer, like the dials', async ({ page }) => {
+  await fixCode(page); // dials on 111 and slots at 0, so each slot is one step away
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Flip it over' }).click();
+  await page.waitForTimeout(900);
+  const wheel = page.getByRole('spinbutton', { name: 'Wheel behind dial 3' });
+  await expect(wheel).toHaveAttribute('aria-valuetext', 'slot 1 step below the tooth');
+  const box = await wheel.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 50, { steps: 5 });
+  await page.mouse.up();
+  await expect(wheel).toHaveAttribute('aria-valuetext', 'slot lined up');
+});
+
+test('only the side facing you can be used', async ({ page }) => {
+  await page.goto('/');
+  const canFocus = (label) =>
+    page.getByLabel(label, { exact: true }).evaluate((element) => {
+      element.focus();
+      return document.activeElement === element;
+    });
+  expect(await canFocus('Dial 1')).toBe(true);
+  expect(await canFocus('Wheel behind dial 1')).toBe(false);
+  await page.getByRole('button', { name: 'Flip it over' }).click();
+  expect(await canFocus('Dial 1')).toBe(false);
+  expect(await canFocus('Wheel behind dial 1')).toBe(true);
 });
 
 test('the page fits a phone without scrolling sideways', async ({ page }) => {

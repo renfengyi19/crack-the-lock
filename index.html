@@ -16,7 +16,7 @@
     <main>
       <header>
         <h1>Crack the lock</h1>
-        <p>Somebody forgot their 3-digit code. Turn the dials, then pull the shackle.</p>
+        <p>Somebody forgot their 3-digit code. Guess it, or flip the lock over and work it out.</p>
       </header>
 
       <div class="stage">
@@ -43,8 +43,25 @@
               stroke-width="20"
             />
           </svg>
-          <div class="side front">
+          <div class="edge left"></div>
+          <div class="edge right"></div>
+          <div class="side front" id="front">
             <div class="dials" id="dials"></div>
+          </div>
+          <div class="side back" id="back">
+            <div class="cavity">
+              <div class="cams" id="cams"></div>
+              <!-- The latch is one comb-shaped piece. Its teeth can only slide right if each
+                   wheel has its slot there, and that pulls its hook out of the shackle. -->
+              <svg class="mechanism" viewBox="0 0 264 200" aria-hidden="true">
+                <path class="leg" d="M42 0h24v28h-24z" />
+                <path class="leg free" d="M198 0h24v8h-12v12h12v8h-24z" />
+                <path
+                  class="latch"
+                  d="M4 186V95h18v12H12v69h70V95h18v12H90v69h70V95h18v12h-10v69h72V18h-28v-8h36v176z"
+                />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -52,9 +69,10 @@
       <p id="status" role="status"></p>
       <div class="controls">
         <button id="pull" class="primary">Pull the shackle</button>
+        <button id="flip">Flip it over</button>
         <button id="new">New lock</button>
       </div>
-      <p class="hint">Scroll, drag or tap a dial. With a keyboard, use the arrow or number keys.</p>
+      <p class="hint" id="hint"></p>
     </main>
     <footer>
       <a href="https://renfengyi19.github.io/">Fengyi Ren</a>
