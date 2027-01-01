@@ -1,4 +1,5 @@
 import { DIGITS, Lock, wrap } from './lock.js';
+import { enableSound, play } from './sound.js';
 import { createWheel } from './wheel.js';
 
 const byId = (id) => document.getElementById(id);
@@ -37,6 +38,7 @@ byId('cams').append(...cams.map((cam) => cam.element).reverse());
 
 function turn(dial, steps) {
   lock.turn(dial, steps);
+  if (!lock.open) play('click');
   render();
 }
 
@@ -48,9 +50,11 @@ function shortestWay(from, to) {
 
 function pull() {
   if (lock.pull()) {
+    play('open');
     const tries = lock.tries === 1 ? 'the first try' : `try ${lock.tries}`;
     status.textContent = `Open! The code was ${lock.code.join('')}, and you got it on ${tries}.`;
   } else {
+    play('jam');
     status.textContent = `Still locked. ${lock.tries} ${lock.tries === 1 ? 'try' : 'tries'} so far.`;
     lockElement.classList.add('jammed');
   }
@@ -102,4 +106,9 @@ lockElement.addEventListener('animationend', () => lockElement.classList.remove(
 pullButton.addEventListener('click', pull);
 byId('flip').addEventListener('click', flip);
 byId('new').addEventListener('click', newLock);
+byId('sound').addEventListener('click', ({ currentTarget: button }) => {
+  const on = button.ariaPressed !== 'true';
+  button.ariaPressed = on;
+  enableSound(on);
+});
 newLock();
