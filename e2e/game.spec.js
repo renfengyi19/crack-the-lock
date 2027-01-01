@@ -157,6 +157,18 @@ test('sound is off until it is turned on', async ({ page }) => {
   expect(await played()).toBe(before);
 });
 
+test('a click while the game is still loading is not lost', async ({ page }) => {
+  await page.route('**/game.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const flip = page.getByRole('button', { name: 'Flip it over' });
+  await expect(flip).toBeDisabled();
+  await flip.click(); // waits until the button is enabled
+  await expect(page.getByRole('button', { name: 'Flip it back' })).toBeVisible();
+});
+
 test('the page fits a phone without scrolling sideways', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 700 });
   await page.goto('/');

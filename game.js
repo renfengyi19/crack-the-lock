@@ -112,3 +112,5 @@ byId('sound').addEventListener('click', ({ currentTarget: button }) => {
   enableSound(on);
 });
 newLock();
+// Disabled in the HTML, so that a click before this point is not silently lost.
+for (const id of ['flip', 'new', 'sound']) byId(id).disabled = false;
