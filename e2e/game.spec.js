@@ -128,6 +128,35 @@ test('only the side facing you can be used', async ({ page }) => {
   expect(await canFocus('Wheel behind dial 1')).toBe(true);
 });
 
+test('sound is off until it is turned on', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.played = 0;
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.played++;
+      return start.apply(this, args);
+    };
+  });
+  await page.goto('/');
+  const played = () => page.evaluate(() => window.played);
+  await dial(page, 1).press('ArrowUp');
+  expect(await played()).toBe(0);
+
+  const button = page.getByRole('button', { name: 'Sound' });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(async () => {
+    await dial(page, 1).press('ArrowUp');
+    expect(await played()).toBeGreaterThan(0);
+  }).toPass();
+
+  await button.click();
+  await page.waitForTimeout(200);
+  const before = await played();
+  await dial(page, 1).press('ArrowUp');
+  expect(await played()).toBe(before);
+});
+
 test('the page fits a phone without scrolling sideways', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 700 });
   await page.goto('/');

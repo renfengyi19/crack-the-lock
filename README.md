@@ -19,6 +19,7 @@ Plain HTML, CSS and JavaScript, with no libraries and no build step.
 - [`wheel.js`](wheel.js): a drum that turns by scrolling, dragging, tapping or keyboard. The dials and
   the wheels behind them both use it.
 - [`game.js`](game.js): connects the two
+- [`sound.js`](sound.js): optional sounds, off until you turn them on
 - [`styles.css`](styles.css): the 3D lock
 
 ## Development
