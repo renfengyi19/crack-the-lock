@@ -17,12 +17,14 @@ test('scrolling, dragging, tapping and keys all turn a dial', async ({ page }) =
   await first.hover();
   await page.mouse.wheel(0, 100);
   await expect(first).toHaveAttribute('aria-valuenow', '2');
+  await page.waitForTimeout(400); // let it come to rest, because a drag starts from where it is
 
   const box = await first.boundingBox();
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y - 100, { steps: 5 });
+  await page.waitForTimeout(150); // come to a stop, so that it is a drag and not a flick
   await page.mouse.up();
   await expect(first).toHaveAttribute('aria-valuenow', '4');
 
@@ -110,8 +112,69 @@ test('wheels inside follow the pointer, like the dials', async ({ page }) => {
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x, y - 50, { steps: 5 });
+  await page.waitForTimeout(150);
   await page.mouse.up();
   await expect(wheel).toHaveAttribute('aria-valuetext', 'slot lined up');
+});
+
+test('a flicked dial keeps spinning and stops on a digit', async ({ page }) => {
+  await fixCode(page);
+  await page.goto('/');
+  const first = dial(page, 1);
+  const box = await first.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y + 30);
+  await page.mouse.down();
+  for (let i = 1; i <= 4; i++) {
+    await page.mouse.move(x, y + 30 - i * 15);
+    await page.waitForTimeout(8);
+  }
+  await page.mouse.up();
+  // Dragged one step, so anything more is the spin.
+  await expect
+    .poll(async () => Number(await first.getAttribute('aria-valuenow')))
+    .toBeGreaterThan(3);
+  // Once it is at rest, the digit in the middle is the one the game has.
+  await expect
+    .poll(async () => {
+      const angle = await first.evaluate(
+        (wheel) => parseFloat(wheel.querySelector('.drum').style.getPropertyValue('--angle')) / 36,
+      );
+      return angle - Number(await first.getAttribute('aria-valuenow'));
+    })
+    .toBe(0);
+});
+
+test('the shackle can be pulled by hand', async ({ page }) => {
+  await fixCode(page);
+  await page.goto('/');
+  const tug = async () => {
+    const box = await page.locator('#shackle').boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + 10]; // the top of the arch
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 40, { steps: 4 });
+    await page.mouse.up();
+  };
+  await tug();
+  await expect(page.getByRole('status')).toHaveText('Still locked. 1 try so far.');
+  for (const n of [1, 2, 3]) await dial(page, n).press('0');
+  await tug();
+  await expect(page.getByRole('status')).toContainText('you got it on try 2');
+});
+
+test('dragging the body sideways turns the lock over', async ({ page }) => {
+  await page.goto('/');
+  const box = await page.locator('#front').boundingBox();
+  const [x, y] = [box.x + 20, box.y + box.height - 12]; // a corner, clear of the dials
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 250, y, { steps: 10 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Flip it back' })).toBeVisible();
+  await page.getByRole('button', { name: 'Flip it back' }).click();
+  await expect(page.getByRole('button', { name: 'Flip it over' })).toBeVisible();
 });
 
 test('only the side facing you can be used', async ({ page }) => {

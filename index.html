@@ -19,48 +19,47 @@
         <p>Somebody forgot their 3-digit code. Guess it, or flip the lock over and work it out.</p>
       </header>
 
-      <div class="stage">
-        <div class="lock" id="lock">
-          <svg class="shackle" viewBox="0 0 200 150" aria-hidden="true">
-            <defs>
-              <linearGradient id="steel" x1="0" x2="1">
-                <stop offset="0" stop-color="#8d949c" />
-                <stop offset="0.35" stop-color="#f4f6f8" />
-                <stop offset="0.65" stop-color="#b4bbc2" />
-                <stop offset="1" stop-color="#6d747c" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M22 150V90a78 78 0 0 1 156 0v110"
-              fill="none"
-              stroke="#50565d"
-              stroke-width="24"
-            />
-            <path
-              d="M22 150V90a78 78 0 0 1 156 0v110"
-              fill="none"
-              stroke="url(#steel)"
-              stroke-width="20"
-            />
-          </svg>
-          <div class="edge left"></div>
-          <div class="edge right"></div>
-          <div class="side front" id="front">
-            <div class="dials" id="dials"></div>
-          </div>
-          <div class="side back" id="back">
-            <div class="cavity">
-              <div class="cams" id="cams"></div>
-              <!-- The latch is one comb-shaped piece. Its teeth can only slide right if each
-                   wheel has its slot there, and that pulls its hook out of the shackle. -->
-              <svg class="mechanism" viewBox="0 0 264 200" aria-hidden="true">
-                <path class="leg" d="M42 0h24v28h-24z" />
-                <path class="leg free" d="M198 0h24v8h-12v12h12v8h-24z" />
-                <path
-                  class="latch"
-                  d="M4 186V95h18v12H12v69h70V95h18v12H90v69h70V95h18v12h-10v69h72V18h-28v-8h36v176z"
-                />
+      <div class="stage" id="stage">
+        <div class="shadow"></div>
+        <div class="tilt">
+          <div class="lock" id="lock">
+            <!-- Three copies of the bar, one behind another, so it has some thickness when the
+                 lock turns. -->
+            <div class="shackle" id="shackle" aria-hidden="true">
+              <svg viewBox="0 0 200 150">
+                <g id="bar" fill="none">
+                  <path d="M22 150V90a78 78 0 0 1 156 0v110" stroke="#3a3f45" stroke-width="24" />
+                  <path d="M22 150V90a78 78 0 0 1 156 0v110" stroke="#7c848c" stroke-width="20" />
+                  <path d="M22 150V90a78 78 0 0 1 156 0v110" stroke="#a9b0b7" stroke-width="14" />
+                  <path d="M22 150V90a78 78 0 0 1 156 0v110" stroke="#d8dde2" stroke-width="8" />
+                  <path d="M22 150V90a78 78 0 0 1 156 0v110" stroke="#fbfcfd" stroke-width="3" />
+                </g>
               </svg>
+              <svg viewBox="0 0 200 150"><use href="#bar" /></svg>
+              <svg viewBox="0 0 200 150"><use href="#bar" /></svg>
+            </div>
+            <div class="collar left"></div>
+            <div class="collar right"></div>
+            <div class="edge left"></div>
+            <div class="edge right"></div>
+            <div class="side front" id="front">
+              <div class="dials" id="dials"></div>
+              <p class="engraving" aria-hidden="true">000 &ndash; 999</p>
+            </div>
+            <div class="side back" id="back">
+              <div class="cavity">
+                <div class="cams" id="cams"></div>
+                <!-- The latch is one comb-shaped piece. Its teeth can only slide right if each
+                     wheel has its slot there, and that pulls its hook out of the shackle. -->
+                <svg class="mechanism" viewBox="0 0 264 200" aria-hidden="true">
+                  <path class="leg" d="M42 0h24v28h-24z" />
+                  <path class="leg free" d="M198 0h24v8h-12v12h12v8h-24z" />
+                  <path
+                    class="latch"
+                    d="M4 186V95h18v12H12v69h70V95h18v12H90v69h70V95h18v12h-10v69h72V18h-28v-8h36v176z"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
         </div>
