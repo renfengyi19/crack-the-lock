@@ -16,9 +16,12 @@ shackle. So if you line up the slots from behind, the dials on the front show th
 Plain HTML, CSS and JavaScript, with no libraries and no build step.
 
 - [`lock.js`](lock.js): the rules, with no knowledge of the page
-- [`wheel.js`](wheel.js): a drum that turns by scrolling, dragging, tapping or keyboard. The dials and
-  the wheels behind them both use it.
-- [`game.js`](game.js): connects the two
+- [`wheel.js`](wheel.js): a drum that turns by dragging, flicking, scrolling, tapping or keyboard. The
+  dials and the wheels behind them both use it.
+- [`motion.js`](motion.js): the springs and momentum that move the dials, the shackle and the lock
+  as it turns over
+- [`game.js`](game.js): connects them. The shackle can be pulled by hand, and the lock can be
+  dragged sideways to turn it over.
 - [`sound.js`](sound.js): optional sounds, off until you turn them on
 - [`styles.css`](styles.css): the 3D lock
 
