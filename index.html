@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Crack a 3-digit luggage lock." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M5 8V5a3 3 0 0 1 6 0v3' fill='none' stroke='%23777' stroke-width='2'/><rect x='2' y='7' width='12' height='8' rx='2' fill='%23222'/></svg>"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="game.js"></script>
+    <title>Crack the lock</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Crack the lock</h1>
+        <p>Somebody forgot their 3-digit code. Turn the dials, then pull the shackle.</p>
+      </header>
+
+      <div class="stage">
+        <div class="lock" id="lock">
+          <svg class="shackle" viewBox="0 0 200 150" aria-hidden="true">
+            <defs>
+              <linearGradient id="steel" x1="0" x2="1">
+                <stop offset="0" stop-color="#8d949c" />
+                <stop offset="0.35" stop-color="#f4f6f8" />
+                <stop offset="0.65" stop-color="#b4bbc2" />
+                <stop offset="1" stop-color="#6d747c" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M22 150V90a78 78 0 0 1 156 0v110"
+              fill="none"
+              stroke="#50565d"
+              stroke-width="24"
+            />
+            <path
+              d="M22 150V90a78 78 0 0 1 156 0v110"
+              fill="none"
+              stroke="url(#steel)"
+              stroke-width="20"
+            />
+          </svg>
+          <div class="side front">
+            <div class="dials" id="dials"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="status" role="status"></p>
+      <div class="controls">
+        <button id="pull" class="primary">Pull the shackle</button>
+        <button id="new">New lock</button>
+      </div>
+      <p class="hint">Scroll, drag or tap a dial. With a keyboard, use the arrow or number keys.</p>
+    </main>
+    <footer>
+      <a href="https://renfengyi19.github.io/">Fengyi Ren</a>
+      <a href="https://github.com/renfengyi19/crack-the-lock">Source</a>
+    </footer>
+  </body>
+</html>

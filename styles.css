@@ -1,0 +1,253 @@
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('fonts/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --shell: #f2b632;
+  --groove: #d99a1c;
+  --ink: #2b1d05;
+  --face: 58px; /* height of one digit on a dial */
+  --radius: calc(var(--face) * 1.5388); /* makes ten faces meet in a closed drum */
+  font:
+    17px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+/* The page is the ribbed shell of a suitcase. */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  margin: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--shell) 0 58px,
+    var(--groove) 62px 66px,
+    #ffd06a 70px,
+    var(--shell) 74px
+  );
+  background-position: center;
+}
+main {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    800 clamp(2.2rem, 8vw, 3.6rem) / 1.05 'Bricolage Grotesque',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+header p {
+  max-width: 30rem;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+}
+main > *:not(.stage),
+footer {
+  text-shadow: 0 0 6px var(--shell);
+}
+:focus-visible {
+  outline: 3px solid #1746c9;
+  outline-offset: 3px;
+}
+
+/* Lock */
+
+.stage {
+  padding-top: 1.75rem;
+  perspective: 1100px;
+}
+.lock {
+  position: relative;
+  width: 300px;
+  padding-top: 128px;
+  transform-style: preserve-3d;
+}
+.shackle {
+  position: absolute;
+  top: 0;
+  left: 50px;
+  width: 200px;
+  overflow: visible; /* one leg is longer, and stays in the body when it opens */
+  transform-origin: 178px 100%;
+  transition: transform 450ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.lock.open .shackle {
+  transform: translateY(-46px) rotateY(-38deg);
+}
+.side {
+  position: relative;
+  height: 236px;
+  padding: 18px;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #4b4e55, #26282d 45%, #17181b);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.3),
+    inset 0 -3px 3px rgb(0 0 0 / 0.5);
+}
+.front {
+  display: grid;
+  place-content: center;
+  transform: translateZ(16px);
+}
+.lock.jammed {
+  animation: jam 320ms;
+}
+@keyframes jam {
+  20%,
+  60% {
+    transform: translateY(-7px);
+  }
+  40%,
+  80% {
+    transform: translateY(2px);
+  }
+}
+
+/* Dials */
+
+.dials {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 0 12px;
+}
+/* The marks that show which row to read. */
+.dials::before,
+.dials::after {
+  position: absolute;
+  top: calc(50% - 7px);
+  content: '';
+  border: 7px solid transparent;
+}
+.dials::before {
+  left: -10px;
+  border-left-color: #ffcf3f;
+}
+.dials::after {
+  right: -10px;
+  border-right-color: #ffcf3f;
+}
+.wheel {
+  position: relative;
+  width: 62px;
+  height: 148px;
+  overflow: hidden;
+  perspective: 700px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  background: #000;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #0c0d0f;
+}
+/* Shading that stays still while the drum turns, which makes it look round. */
+.wheel::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    rgb(0 0 0 / 0.85),
+    rgb(0 0 0 / 0.1) 34%,
+    rgb(255 255 255 / 0.1) 50%,
+    rgb(0 0 0 / 0.1) 66%,
+    rgb(0 0 0 / 0.85)
+  );
+}
+.drum {
+  position: absolute;
+  inset: calc(50% - var(--face) / 2) 0;
+  transform: translateZ(calc(var(--radius) * -1)) rotateX(var(--angle));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+}
+.dragging .drum {
+  transition: none;
+}
+.drum span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    700 38px / 1 'Bricolage Grotesque',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: linear-gradient(#08090a, #33363c 12%, #3d4047 50%, #33363c 88%, #08090a);
+  backface-visibility: hidden;
+  transform: rotateX(var(--at)) translateZ(var(--radius));
+}
+
+/* Controls */
+
+#status {
+  min-height: 1.5em;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+button {
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--shell);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+button.primary {
+  color: #fff;
+  background: var(--ink);
+}
+button:active {
+  transform: translateY(2px);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
