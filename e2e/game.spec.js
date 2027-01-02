@@ -148,9 +148,14 @@ test('a flicked dial keeps spinning and stops on a digit', async ({ page }) => {
 test('the shackle can be pulled by hand', async ({ page }) => {
   await fixCode(page);
   await page.goto('/');
+  const shackle = page.locator('#shackle');
   const tug = async () => {
-    const box = await page.locator('#shackle').boundingBox();
-    const [x, y] = [box.x + box.width / 2, box.y + 10]; // the top of the arch
+    const { width } = await shackle.boundingBox();
+    // The top of the arch. hover() first waits for it to stop moving after the last tug.
+    await expect(page.locator('.jammed')).toHaveCount(0);
+    await shackle.hover({ position: { x: width / 2, y: 10 } });
+    const box = await shackle.boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + 10];
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, y - 40, { steps: 4 });
@@ -230,6 +235,47 @@ test('a click while the game is still loading is not lost', async ({ page }) => 
   await expect(flip).toBeDisabled();
   await flip.click(); // waits until the button is enabled
   await expect(page.getByRole('button', { name: 'Flip it back' })).toBeVisible();
+});
+
+test('a drag that the system interrupts does no harm', async ({ page }) => {
+  await fixCode(page);
+  await page.goto('/');
+  const first = dial(page, 1);
+  const box = await first.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 50, { steps: 5 });
+  await expect(first).toHaveClass(/dragging/);
+  await first.dispatchEvent('pointercancel');
+  await expect(first).not.toHaveClass(/dragging/);
+  const digit = await first.getAttribute('aria-valuenow');
+  await page.mouse.move(x, y - 200, { steps: 5 });
+  await page.mouse.up();
+  await expect(first).toHaveAttribute('aria-valuenow', digit);
+
+  const shackle = page.locator('#shackle');
+  const arch = await shackle.boundingBox();
+  await page.mouse.move(arch.x + arch.width / 2, arch.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(arch.x + arch.width / 2, arch.y + 5);
+  const before = await page.getByRole('status').textContent();
+  await shackle.dispatchEvent('pointercancel');
+  await page.mouse.up();
+  await expect(page.getByRole('status')).toHaveText(before); // not counted as a try
+});
+
+test('the lock can jam again after a wrong guess, and other keys are ignored', async ({ page }) => {
+  await fixCode(page);
+  await page.goto('/');
+  for (let tries = 1; tries <= 2; tries++) {
+    await pull(page);
+    await expect(page.locator('.jammed')).toHaveCount(1);
+    await expect(page.locator('.jammed')).toHaveCount(0);
+  }
+  await expect(page.getByRole('status')).toHaveText('Still locked. 2 tries so far.');
+  for (const key of ['a', 'Home', 'Control+5']) await dial(page, 1).press(key);
+  await expect(dial(page, 1)).toHaveAttribute('aria-valuenow', '1');
 });
 
 test('the page fits a phone without scrolling sideways', async ({ page }) => {
